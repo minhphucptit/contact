@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同合せ先編集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 20px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1565c0;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f0f0f0;
+        }
+
+        .btn-danger {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 th:text="${contact.id != null} ? '同合せ先編集' : '新規同合せ先'">同合せ先編集</h1>
+
+        <form th:action="@{/contact/save}" th:object="${contact}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-group">
+                <label for="contactNumber">同合せ先番号 *</label>
+                <input type="text" id="contactNumber" th:field="*{contactNumber}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="name">同合せ先名称 *</label>
+                <input type="text" id="name" th:field="*{name}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="nameKana">同合せ先名称カナ</label>
+                <input type="text" id="nameKana" th:field="*{nameKana}">
+            </div>
+
+            <div class="form-group">
+                <label for="category">カテゴリー</label>
+                <select id="category" th:field="*{category}">
+                    <option value="">選択してください</option>
+                    <option value="性別">性別</option>
+                    <option value="年代">年代</option>
+                    <option value="国籍">国籍</option>
+                    <option value="中国">中国</option>
+                    <option value="交換">交換</option>
+                    <option value="回想">回想</option>
+                    <option value="九州">九州</option>
+                    <option value="全国">全国</option>
+                    <option value="東九">東九</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="subCategory">サブカテゴリー</label>
+                <input type="text" id="subCategory" th:field="*{subCategory}">
+            </div>
+
+            <div class="form-group">
+                <label for="location">地域</label>
+                <input type="text" id="location" th:field="*{location}">
+            </div>
+
+            <div class="form-group">
+                <label for="status">ステータス</label>
+                <input type="text" id="status" th:field="*{status}">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">電話番号</label>
+                <input type="text" id="phone" th:field="*{phone}">
+            </div>
+
+            <div class="form-group">
+                <label for="email">メールアドレス</label>
+                <input type="email" id="email" th:field="*{email}">
+            </div>
+
+            <div class="form-group">
+                <label for="address">住所</label>
+                <input type="text" id="address" th:field="*{address}">
+            </div>
+
+            <div class="button-group">
+                <a th:href="@{/}" class="btn btn-secondary">キャンセル</a>
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-danger" th:if="${contact.id != null}"
+                        onclick="if(confirm('本当に削除しますか？')) { deleteContact(); }">削除</button>
+            </div>
+        </form>
+    </div>
+
+    <script th:inline="javascript">
+        function deleteContact() {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = /*[[@{/contact/delete/{id}(id=${contact.id})}]]*/ '';
+            document.body.appendChild(form);
+            form.submit();
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同合せ先一覧照会</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .search-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group label {
+            min-width: 120px;
+            font-weight: normal;
+            color: #555;
+        }
+
+        .form-group input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .category-btn {
+            padding: 6px 16px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .category-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .category-btn.active {
+            background-color: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1565c0;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f0f0f0;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .results-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .results-count {
+            font-size: 13px;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+
+        th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #555;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action-link {
+            color: #1976d2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background-color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background-color: #f0f0f0;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .active {
+            background-color: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>同合せ先一覧照会</h1>
+
+        <div class="search-section">
+            <div class="form-title">検索条件</div>
+
+            <form th:action="@{/}" method="get">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">同合せ先名称</label>
+                        <input type="text" id="name" name="name" th:value="${searchName}" placeholder="Fr">
+                    </div>
+                    <div class="form-group">
+                        <label for="nameKana">同合せ先名称カナ</label>
+                        <input type="text" id="nameKana" name="nameKana" th:value="${searchNameKana}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>地域</label>
+                        <div class="category-filters">
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '性別'} ? 'active' : ''"
+                                    onclick="selectCategory('性別')">性別</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '年代'} ? 'active' : ''"
+                                    onclick="selectCategory('年代')">年代</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '国籍'} ? 'active' : ''"
+                                    onclick="selectCategory('国籍')">国籍</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '中国'} ? 'active' : ''"
+                                    onclick="selectCategory('中国')">中国</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '交換'} ? 'active' : ''"
+                                    onclick="selectCategory('交換')">交換</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '回想'} ? 'active' : ''"
+                                    onclick="selectCategory('回想')">回想</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '九州'} ? 'active' : ''"
+                                    onclick="selectCategory('九州')">九州</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '全国'} ? 'active' : ''"
+                                    onclick="selectCategory('全国')">全国</button>
+                            <button type="button" class="category-btn" th:classappend="${searchCategory == '東九'} ? 'active' : ''"
+                                    onclick="selectCategory('東九')">東九</button>
+                        </div>
+                        <input type="hidden" id="category" name="category" th:value="${searchCategory}">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">クリア</button>
+                    <button type="submit" class="btn btn-primary">Q 検索</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="results-section">
+            <div class="results-header">
+                <div class="results-title">同合せ先一覧</div>
+                <div class="results-count"><span th:text="${totalItems}">10</span>件</div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>選択</th>
+                        <th>同合せ先番号</th>
+                        <th>同合せ先名称</th>
+                        <th>同合せ先名称カナ</th>
+                        <th>種種名称</th>
+                        <th>地域</th>
+                        <th>編集</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="contact : ${contacts}">
+                        <td>
+                            <input type="checkbox">
+                        </td>
+                        <td th:text="${contact.contactNumber}">124567890121</td>
+                        <td th:text="${contact.name}">PAシステムズパル合同会社</td>
+                        <td th:text="${contact.nameKana}">インフラシステムズパル合同会社</td>
+                        <td th:text="${contact.category}">種種名称</td>
+                        <td th:text="${contact.location}">神奈川県</td>
+                        <td>
+                            <a th:href="@{/contact/edit/{id}(id=${contact.id})}" class="action-link">編集</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(contacts)}">
+                        <td colspan="7" style="text-align: center; padding: 40px;">検索結果がありません</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="pagination">
+                <button class="btn btn-secondary" th:disabled="${currentPage == 0}"
+                        th:onclick="'goToPage(' + ${currentPage - 1} + ')'">前へ</button>
+                <button class="btn" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${i == currentPage} ? 'active' : 'btn-secondary'"
+                        th:text="${i + 1}"
+                        th:onclick="'goToPage(' + ${i} + ')'"></button>
+                <button class="btn btn-secondary" th:disabled="${currentPage >= totalPages - 1}"
+                        th:onclick="'goToPage(' + ${currentPage + 1} + ')'">次へ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectCategory(category) {
+            document.getElementById('category').value = category;
+            // Update button states
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function clearForm() {
+            document.getElementById('name').value = '';
+            document.getElementById('nameKana').value = '';
+            document.getElementById('category').value = '';
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+
+        function goToPage(page) {
+            const form = document.querySelector('form');
+            const pageInput = document.createElement('input');
+            pageInput.type = 'hidden';
+            pageInput.name = 'page';
+            pageInput.value = page;
+            form.appendChild(pageInput);
+            form.submit();
+        }
+    </script>
+</body>
+</html>
+
